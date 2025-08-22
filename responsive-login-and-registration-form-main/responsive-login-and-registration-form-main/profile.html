@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Profile</title>
+</head>
+<body>
+  <h1>My Profile</h1>
+  <div id="profile-data">Loading...</div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <script>
+    const supabaseUrl = "https://YOUR_PROJECT_ID.supabase.co";
+    const supabaseKey = "YOUR_PUBLIC_ANON_KEY";
+    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function loadProfile() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        document.getElementById("profile-data").innerText = "Not logged in.";
+        return;
+      }
+
+      let { data } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", session.user.id)
+        .single();
+
+      document.getElementById("profile-data").innerHTML = `
+        <p><b>Email:</b> ${session.user.email}</p>
+        <p><b>Username:</b> ${data.username}</p>
+        <p><b>Joined:</b> ${new Date(data.created_at).toLocaleDateString()}</p>
+      `;
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>
